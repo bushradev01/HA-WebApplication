@@ -1,0 +1,21 @@
+---
+- name: Configure Load Balancer
+  hosts: lb
+  become: yes
+  gather_facts: yes
+
+  roles:
+    - common
+    - lb_nginx
+    - monitoring
+
+  tasks:
+    - name: Display load balancer information
+      debug:
+        msg: |
+          Load Balancer configured successfully!
+          HTTP URL: http://{{ lb_public_ip }}
+          HTTPS URL: https://{{ lb_public_ip }}
+          SSL Certificate: {{ ssl_cert_file }}
+          Cache Path: {{ lb_cache_path }}
+          Monitoring Log: {{ monitor_log_path }}

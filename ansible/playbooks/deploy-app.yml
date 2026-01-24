@@ -1,0 +1,42 @@
+---
+- name: Deploy Web Application to Backend Servers
+  hosts: web
+  become: yes
+  gather_facts: yes
+
+  tasks:
+    - name: Deploy application files
+      template:
+        src: ../roles/backend_nginx/templates/index.html.j2
+        dest: "{{ web_root }}/index.html"
+        mode: '0644'
+
+    - name: Ensure health endpoint exists
+      copy:
+        content: "OK"
+        dest: "{{ web_root }}/health"
+        mode: '0644'
+
+    - name: Reload Nginx
+      systemd:
+        name: nginx
+        state: reloaded
+
+    - name: Verify application is accessible
+      uri:
+        url: "http://{{ ansible_default_ipv4.address }}/"
+        status_code: 200
+      register: app_check
+
+    - name: Verify health endpoint is accessible
+      uri:
+        url: "http://{{ ansible_default_ipv4.address }}{{ health_path }}"
+        status_code: 200
+      register: health_check
+
+    - name: Display deployment status
+      debug:
+        msg: |
+          Application deployed successfully on {{ inventory_hostname }}!
+          URL: http://{{ ansible_default_ipv4.address }}/
+          Health: {{ health_check.status }}

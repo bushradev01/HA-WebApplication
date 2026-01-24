@@ -1,0 +1,45 @@
+---
+- name: Verify Backend Health
+  hosts: web
+  become: no
+  gather_facts: yes
+
+  tasks:
+    - name: Check backend health endpoint
+      uri:
+        url: "http://{{ ansible_default_ipv4.address }}{{ health_path }}"
+        status_code: 200
+        return_content: yes
+      register: health_result
+
+    - name: Display health status
+      debug:
+        msg: "{{ inventory_hostname }}: {{ health_result.content | trim }}"
+
+- name: Verify Load Balancer
+  hosts: lb
+  become: no
+  gather_facts: no
+
+  tasks:
+    - name: Check load balancer HTTP (should redirect)
+      uri:
+        url: "http://{{ lb_public_ip }}/"
+        status_code: 301
+        follow_redirects: none
+      register: http_result
+      ignore_errors: yes
+
+    - name: Check load balancer HTTPS
+      uri:
+        url: "https://{{ lb_public_ip }}/"
+        validate_certs: no
+        status_code: 200
+      register: https_result
+
+    - name: Display load balancer status
+      debug:
+        msg: |
+          HTTP redirect: {{ http_result.status | default('N/A') }}
+          HTTPS status: {{ https_result.status }}
+          Cache header: {{ https_result.x_cache_status | default('N/A') }}

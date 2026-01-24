@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ inventory_hostname }} - HA Web App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+        .info-grid {
+            display: grid;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            color: #212529;
+            font-size: 1.1em;
+            font-family: 'Courier New', monospace;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #28a745;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 {{ inventory_hostname }}</h1>
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">Server Name</div>
+                <div class="info-value">{{ inventory_hostname }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Hostname</div>
+                <div class="info-value">{{ ansible_hostname }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Private IP Address</div>
+                <div class="info-value">{{ ansible_default_ipv4.address }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Generated At</div>
+                <div class="info-value">{{ ansible_date_time.iso8601 }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Project</div>
+                <div class="info-value">{{ project_name }}</div>
+            </div>
+            
+            <div class="info-item">
+                <div class="info-label">Environment</div>
+                <div class="info-value">{{ environment }}</div>
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <span class="badge">✓ Backend Server Active</span>
+        </div>
+        
+        <div class="footer">
+            High Availability Web Application<br>
+            Cloud Computing Project 3
+        </div>
+    </div>
+</body>
+</html>

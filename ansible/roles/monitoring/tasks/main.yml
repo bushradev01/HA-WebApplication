@@ -1,0 +1,37 @@
+---
+- name: Ensure monitoring script directory exists
+  file:
+    path: /usr/local/bin
+    state: directory
+    mode: '0755'
+  tags: monitoring
+
+- name: Deploy backend monitoring script
+  template:
+    src: monitor_backends.sh.j2
+    dest: /usr/local/bin/monitor_backends.sh
+    mode: '0755'
+  tags: monitoring
+
+- name: Ensure log directory exists
+  file:
+    path: "{{ monitor_log_path | dirname }}"
+    state: directory
+    mode: '0755'
+  tags: monitoring
+
+- name: Create log file if it doesn't exist
+  file:
+    path: "{{ monitor_log_path }}"
+    state: touch
+    mode: '0644'
+  tags: monitoring
+
+- name: Schedule monitoring script with cron
+  cron:
+    name: "Monitor backend health"
+    minute: "*"
+    job: "/usr/local/bin/monitor_backends.sh >> {{ monitor_log_path }} 2>&1"
+    user: root
+    state: present
+  tags: monitoring

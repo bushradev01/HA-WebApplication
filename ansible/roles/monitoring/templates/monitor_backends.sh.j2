@@ -1,0 +1,63 @@
+#!/bin/bash
+#
+# Backend Health Monitoring Script
+# Checks health of all backend servers and logs results
+#
+
+# Configuration
+LOG_FILE="{{ monitor_log_path }}"
+HEALTH_PATH="{{ health_path }}"
+TIMEOUT=5
+
+# Backend servers (private IPs)
+BACKENDS=(
+{% for ip in backend_private_ips %}
+    "{{ ip }}"
+{% endfor %}
+)
+
+# Function to check backend health
+check_backend() {
+    local backend_ip=$1
+    local timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+    local http_code
+    
+    # Attempt to curl the health endpoint
+    http_code=$(curl -s -o /dev/null -w "%{http_code}" \
+        --connect-timeout $TIMEOUT \
+        --max-time $TIMEOUT \
+        "http://${backend_ip}${HEALTH_PATH}" 2>/dev/null)
+    
+    # Log the result
+    if [ "$http_code" = "200" ]; then
+        echo "[$timestamp] Backend $backend_ip - Status: UP (HTTP $http_code)"
+        return 0
+    else
+        echo "[$timestamp] Backend $backend_ip - Status: DOWN (HTTP ${http_code:-000})"
+        return 1
+    fi
+}
+
+# Main monitoring loop
+healthy_count=0
+total_backends=${#BACKENDS[@]}
+
+echo "========================================="
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Starting health check for $total_backends backends"
+echo "========================================="
+
+for backend in "${BACKENDS[@]}"; do
+    if check_backend "$backend"; then
+        ((healthy_count++))
+    fi
+done
+
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Health check complete: $healthy_count/$total_backends backends healthy"
+echo ""
+
+# Exit with appropriate code
+if [ $healthy_count -gt 0 ]; then
+    exit 0  # At least one backend is healthy
+else
+    exit 1  # All backends are down
+fi

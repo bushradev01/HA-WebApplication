@@ -1,0 +1,17 @@
+---
+- name: Configure Backend Web Servers
+  hosts: web
+  become: yes
+  gather_facts: yes
+
+  roles:
+    - common
+    - backend_nginx
+
+  tasks:
+    - name: Display backend server information
+      debug:
+        msg: |
+          Backend server {{ inventory_hostname }} configured successfully!
+          Private IP: {{ ansible_default_ipv4.address }}
+          Health endpoint: http://{{ ansible_default_ipv4.address }}{{ health_path }}

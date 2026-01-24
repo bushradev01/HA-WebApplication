@@ -1,0 +1,52 @@
+---
+# Project Configuration
+project_name: ha-webapp
+environment: dev
+
+# Nginx Configuration
+health_path: "/health"
+web_root: "/usr/share/nginx/html"
+lb_cache_path: "/var/cache/nginx"
+monitor_log_path: "/var/log/backend_health.log"
+
+# Backend Server Configuration
+backend_servers:
+  - name: web-1
+    private_ip: 10.0.11.59
+    public_ip: 3.28.41.212
+  - name: web-2
+    private_ip: 10.0.12.232
+    public_ip: 3.28.138.92
+  - name: web-3
+    private_ip: 10.0.11.111
+    public_ip: 3.28.253.27
+
+# Backend Private IPs (for Nginx upstream)
+backend_private_ips:
+  - 10.0.11.59
+  - 10.0.12.232
+  - 10.0.11.111
+
+# Load Balancer Configuration
+lb_public_ip: 51.112.42.223
+lb_private_ip: 10.0.1.131
+
+# SSL Configuration
+ssl_cert_path: "/etc/nginx/ssl"
+ssl_cert_file: "{{ ssl_cert_path }}/nginx-selfsigned.crt"
+ssl_key_file: "{{ ssl_cert_path }}/nginx-selfsigned.key"
+ssl_dhparam_file: "{{ ssl_cert_path }}/dhparam.pem"
+
+# Cache Configuration
+cache_max_size: "100m"
+cache_inactive_time: "60m"
+cache_valid_time: "10m"
+
+# Common Packages
+common_packages:
+  - vim
+  - curl
+  - git
+  - wget
+  - htop
+  - net-tools
