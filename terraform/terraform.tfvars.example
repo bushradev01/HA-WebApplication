@@ -1,0 +1,29 @@
+# AWS Configuration
+aws_region = "us-east-1"
+
+# Project Configuration
+project_name = "ha-webapp"
+environment  = "dev"
+
+# Network Configuration
+vpc_cidr_block             = "10.0.0.0/16"
+public_subnet_cidr_blocks  = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidr_blocks = ["10.0.11.0/24", "10.0.12.0/24"]
+availability_zones         = ["us-east-1a", "us-east-1b"]
+
+# EC2 Configuration
+instance_type = "t2.micro"
+ami_id        = "ami-xxxxxxxxxxxxxxxxx"  # Replace with actual Amazon Linux 2 AMI ID for your region
+key_name      = "your-key-name"           # Replace with your SSH key pair name
+
+# Security Configuration
+my_ip = "0.0.0.0/0"  # Replace with your actual IP in CIDR notation (e.g., 203.0.113.45/32)
+
+# Notes:
+# 1. Copy this file to terraform.tfvars and update the values
+# 2. Get the latest Amazon Linux 2 AMI ID from: https://aws.amazon.com/amazon-linux-2/
+#    Or run: aws ec2 describe-images --owners amazon --filters "Name=name,Values=amzn2-ami-hvm-*-x86_64-gp2" --query 'sort_by(Images, &CreationDate)[-1].ImageId' --output text
+# 3. Get your public IP: curl ifconfig.me
+# 4. Create SSH key pair if you don't have one:
+#    aws ec2 create-key-pair --key-name ha-webapp-key --query 'KeyMaterial' --output text > ~/.ssh/ha-webapp-key.pem
+#    chmod 400 ~/.ssh/ha-webapp-key.pem

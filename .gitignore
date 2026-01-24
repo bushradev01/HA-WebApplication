@@ -37,3 +37,7 @@ logs/
 *~
 *.bak
 *.backup
+
+# AWS CLI installation files
+aws/
+awscliv2.zip
