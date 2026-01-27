@@ -1,39 +1,45 @@
 ---
 - name: Install Nginx and OpenSSL
-  yum:
+  dnf:
     name:
       - nginx
       - openssl
     state: present
+    allowerasing: yes
+  become: yes
   tags: lb
 
 - name: Create SSL directory
-  file:
+  ansible.builtin.file:
     path: "{{ ssl_cert_path }}"
     state: directory
     mode: '0755'
+  become: yes
   tags: lb
 
 - name: Generate self-signed SSL certificate
-  command: >
+  ansible.builtin.command: >
     openssl req -x509 -nodes -days 365 -newkey rsa:2048
     -keyout {{ ssl_key_file }}
     -out {{ ssl_cert_file }}
     -subj "/C=AE/ST=Dubai/L=Dubai/O=HA-WebApp/CN={{ lb_public_ip }}"
   args:
     creates: "{{ ssl_cert_file }}"
+  become: yes
   tags: lb
 
 - name: Generate DH parameters
-  command: openssl dhparam -out {{ ssl_dhparam_file }} 2048
+  ansible.builtin.command: openssl dhparam -out {{ ssl_dhparam_file }} 2048
   args:
     creates: "{{ ssl_dhparam_file }}"
+  become: yes
   tags: lb
 
 - name: Set SSL file permissions
-  file:
+  ansible.builtin.file:
     path: "{{ item }}"
     mode: '0600'
+  become: yes
   loop:
     - "{{ ssl_cert_file }}"
     - "{{ ssl_key_file }}"
@@ -41,38 +47,50 @@
   tags: lb
 
 - name: Create cache directory
-  file:
+  ansible.builtin.file:
     path: "{{ lb_cache_path }}"
     state: directory
     owner: nginx
     group: nginx
     mode: '0755'
+  become: yes
   tags: lb
 
 - name: Configure Nginx load balancer
-  template:
+  ansible.builtin.template:
     src: nginx.conf.j2
     dest: /etc/nginx/nginx.conf
     mode: '0644'
     validate: 'nginx -t -c %s'
+  become: yes
   notify: restart nginx
   tags: lb
 
 - name: Enable and start Nginx
-  systemd:
+  ansible.builtin.systemd:
     name: nginx
     enabled: yes
     state: started
+  become: yes
   tags: lb
 
-- name: Open firewall for HTTP and HTTPS
-  firewalld:
+- name: Check if firewalld is active
+  ansible.builtin.command: systemctl is-active firewalld
+  register: firewalld_status
+  failed_when: false
+  changed_when: false
+  become: yes
+  tags: lb
+
+- name: Configure firewalld for HTTP and HTTPS
+  ansible.builtin.firewalld:
     service: "{{ item }}"
     permanent: yes
     state: enabled
     immediate: yes
+  become: yes
   loop:
     - http
     - https
-  ignore_errors: yes
+  when: firewalld_status.rc == 0
   tags: lb

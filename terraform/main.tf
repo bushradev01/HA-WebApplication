@@ -55,5 +55,5 @@ module "ec2" {
   private_subnet_ids            = module.network.private_subnet_ids
   lb_security_group_id          = module.security.lb_security_group_id
   backend_security_group_id     = module.security.backend_security_group_id
-  enable_public_ip_for_backends = true
+  enable_public_ip_for_backends = var.enable_public_ip_for_backends
 }

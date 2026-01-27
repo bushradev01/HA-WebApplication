@@ -1,51 +1,49 @@
 ---
 - name: Install Nginx
-  yum:
+  dnf:
     name: nginx
     state: present
+    allowerasing: yes
+  become: yes
   tags: nginx
 
 - name: Create web root directory
-  file:
+  ansible.builtin.file:
     path: "{{ web_root }}"
     state: directory
     mode: '0755'
+  become: yes
   tags: nginx
 
 - name: Deploy custom index.html
-  template:
+  ansible.builtin.template:
     src: index.html.j2
     dest: "{{ web_root }}/index.html"
     mode: '0644'
+  become: yes
   tags: nginx
 
 - name: Create health check endpoint
-  copy:
+  ansible.builtin.copy:
     content: "OK"
     dest: "{{ web_root }}/health"
     mode: '0644'
+  become: yes
   tags: nginx
 
 - name: Configure Nginx for backend
-  template:
+  ansible.builtin.template:
     src: nginx.conf.j2
     dest: /etc/nginx/nginx.conf
     mode: '0644'
+  become: yes
   notify: restart nginx
   tags: nginx
 
 - name: Enable and start Nginx
-  systemd:
+  ansible.builtin.systemd:
     name: nginx
     enabled: yes
     state: started
-  tags: nginx
-
-- name: Open firewall for HTTP
-  firewalld:
-    service: http
-    permanent: yes
-    state: enabled
-    immediate: yes
-  ignore_errors: yes
+  become: yes
   tags: nginx

@@ -25,7 +25,7 @@ resource "aws_instance" "web_1" {
   ami                         = var.ami_id
   instance_type               = var.instance_type
   key_name                    = var.key_name
-  subnet_id                   = var.private_subnet_ids[0]
+  subnet_id                   = var.public_subnet_ids[0]
   vpc_security_group_ids      = [var.backend_security_group_id]
   associate_public_ip_address = var.enable_public_ip_for_backends
 
@@ -48,7 +48,7 @@ resource "aws_instance" "web_2" {
   ami                         = var.ami_id
   instance_type               = var.instance_type
   key_name                    = var.key_name
-  subnet_id                   = var.private_subnet_ids[1]
+  subnet_id                   = var.public_subnet_ids[1]
   vpc_security_group_ids      = [var.backend_security_group_id]
   associate_public_ip_address = var.enable_public_ip_for_backends
 
@@ -71,7 +71,7 @@ resource "aws_instance" "web_3" {
   ami                         = var.ami_id
   instance_type               = var.instance_type
   key_name                    = var.key_name
-  subnet_id                   = var.private_subnet_ids[0]
+  subnet_id                   = var.public_subnet_ids[0]
   vpc_security_group_ids      = [var.backend_security_group_id]
   associate_public_ip_address = var.enable_public_ip_for_backends
 

@@ -1,21 +1,41 @@
 ---
-- name: Update yum cache
-  yum:
-    update_cache: yes
-  tags: common
+- name: Remove curl-minimal to avoid conflicts
+  dnf:
+    name: curl-minimal
+    state: absent
+  ignore_errors: yes
 
 - name: Install common packages
-  yum:
-    name: "{{ common_packages }}"
+  dnf:
+    name:
+      - vim
+      - curl
+      - wget
     state: present
+    update_cache: yes
+  async: 600      # Timeout after 10 minutes
+  poll: 10        # Check status every 10 seconds
   tags: common
 
 - name: Set timezone to UTC
-  timezone:
+  community.general.timezone:
     name: UTC
   tags: common
 
 - name: Ensure hostname is set correctly
   hostname:
     name: "{{ inventory_hostname }}"
+  tags: common
+
+- name: Install and enable chrony (NTP)
+  dnf:
+    name: chrony
+    state: present
+  tags: common
+
+- name: Start and enable chronyd
+  systemd:
+    name: chronyd
+    state: started
+    enabled: yes
   tags: common

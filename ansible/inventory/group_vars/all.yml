@@ -1,7 +1,10 @@
 ---
 # Project Configuration
 project_name: ha-webapp
-environment: dev
+env: dev
+
+# Ansible Configuration
+ansible_python_interpreter: /usr/bin/python3.9
 
 # Nginx Configuration
 health_path: "/health"
@@ -12,24 +15,24 @@ monitor_log_path: "/var/log/backend_health.log"
 # Backend Server Configuration
 backend_servers:
   - name: web-1
-    private_ip: 10.0.11.59
-    public_ip: 3.28.41.212
+    private_ip: 10.0.11.11
+    public_ip: 3.29.139.155
   - name: web-2
-    private_ip: 10.0.12.232
-    public_ip: 3.28.138.92
+    private_ip: 10.0.12.146
+    public_ip: 158.252.73.64
   - name: web-3
-    private_ip: 10.0.11.111
-    public_ip: 3.28.253.27
+    private_ip: 10.0.11.231
+    public_ip: 51.112.42.78
 
 # Backend Private IPs (for Nginx upstream)
 backend_private_ips:
-  - 10.0.11.59
-  - 10.0.12.232
-  - 10.0.11.111
+  - 10.0.11.134
+  - 10.0.2.83
+  - 10.0.1.250
 
 # Load Balancer Configuration
-lb_public_ip: 51.112.42.223
-lb_private_ip: 10.0.1.131
+lb_public_ip: 3.29.231.104
+lb_private_ip: 10.0.1.206
 
 # SSL Configuration
 ssl_cert_path: "/etc/nginx/ssl"

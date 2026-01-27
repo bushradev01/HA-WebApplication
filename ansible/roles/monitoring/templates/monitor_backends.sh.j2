@@ -1,8 +1,10 @@
 #!/bin/bash
+{% raw %}
 #
 # Backend Health Monitoring Script
 # Checks health of all backend servers and logs results
 #
+{% endraw %}
 
 # Configuration
 LOG_FILE="{{ monitor_log_path }}"
@@ -16,6 +18,7 @@ BACKENDS=(
 {% endfor %}
 )
 
+{% raw %}
 # Function to check backend health
 check_backend() {
     local backend_ip=$1
@@ -61,3 +64,4 @@ if [ $healthy_count -gt 0 ]; then
 else
     exit 1  # All backends are down
 fi
+{% endraw %}

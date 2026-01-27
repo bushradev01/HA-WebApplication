@@ -1,30 +1,49 @@
 ---
 - name: Ensure monitoring script directory exists
-  file:
+  ansible.builtin.file:
     path: /usr/local/bin
     state: directory
     mode: '0755'
+  become: yes
   tags: monitoring
 
 - name: Deploy backend monitoring script
-  template:
+  ansible.builtin.template:
     src: monitor_backends.sh.j2
     dest: /usr/local/bin/monitor_backends.sh
     mode: '0755'
+  become: yes
   tags: monitoring
 
 - name: Ensure log directory exists
-  file:
+  ansible.builtin.file:
     path: "{{ monitor_log_path | dirname }}"
     state: directory
     mode: '0755'
+  become: yes
   tags: monitoring
 
 - name: Create log file if it doesn't exist
-  file:
+  ansible.builtin.file:
     path: "{{ monitor_log_path }}"
     state: touch
     mode: '0644'
+    modification_time: preserve
+    access_time: preserve
+  become: yes
+  tags: monitoring
+
+- name: Install cronie (cron daemon)
+  dnf:
+    name: cronie
+    state: present
+  tags: monitoring
+
+- name: Start and enable crond service
+  systemd:
+    name: crond
+    state: started
+    enabled: yes
   tags: monitoring
 
 - name: Schedule monitoring script with cron

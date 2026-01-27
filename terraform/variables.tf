@@ -1,7 +1,7 @@
 variable "aws_region" {
   description = "AWS region for resources"
   type        = string
-  default     = "us-east-1"
+  default     = "middle-east-1"
 
   validation {
     condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9]$", var.aws_region))
@@ -67,7 +67,7 @@ variable "private_subnet_cidr_blocks" {
 variable "availability_zones" {
   description = "List of availability zones"
   type        = list(string)
-  default     = ["us-east-1a", "us-east-1b"]
+  default     = ["middle-east-1a", "middle-east-1b"]
 
   validation {
     condition     = length(var.availability_zones) >= 2
@@ -78,7 +78,7 @@ variable "availability_zones" {
 variable "instance_type" {
   description = "EC2 instance type"
   type        = string
-  default     = "t2.micro"
+  default     = "t3.micro"
 
   validation {
     condition     = can(regex("^t[2-3]\\.(micro|small|medium)", var.instance_type))
@@ -87,7 +87,7 @@ variable "instance_type" {
 }
 
 variable "ami_id" {
-  description = "AMI ID for EC2 instances (Amazon Linux 2)"
+  description = "AMI ID for EC2 instances (Amazon Linux 2023)"
   type        = string
 
   validation {
@@ -114,4 +114,10 @@ variable "my_ip" {
     condition     = can(cidrhost(var.my_ip, 0))
     error_message = "IP address must be in valid CIDR notation (e.g., 1.2.3.4/32)"
   }
+}
+
+variable "enable_public_ip_for_backends" {
+  description = "Enable public IP addresses for backend servers (for testing/development)"
+  type        = bool
+  default     = true
 }

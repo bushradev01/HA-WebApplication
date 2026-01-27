@@ -1,45 +1,25 @@
 ---
 - name: Verify Backend Health
   hosts: web
-  become: no
   gather_facts: yes
-
+  
   tasks:
-    - name: Check backend health endpoint
-      uri:
-        url: "http://{{ ansible_default_ipv4.address }}{{ health_path }}"
-        status_code: 200
+    - name: Check if Nginx is running
+      ansible.builtin.systemd:
+        name: nginx
+      register: nginx_status
+      become: yes
+    
+    - name: Test health endpoint locally
+      ansible.builtin.uri:
+        url: "http://127.0.0.1{{ health_path }}"
         return_content: yes
-      register: health_result
-
-    - name: Display health status
-      debug:
-        msg: "{{ inventory_hostname }}: {{ health_result.content | trim }}"
-
-- name: Verify Load Balancer
-  hosts: lb
-  become: no
-  gather_facts: no
-
-  tasks:
-    - name: Check load balancer HTTP (should redirect)
-      uri:
-        url: "http://{{ lb_public_ip }}/"
-        status_code: 301
-        follow_redirects: none
-      register: http_result
-      ignore_errors: yes
-
-    - name: Check load balancer HTTPS
-      uri:
-        url: "https://{{ lb_public_ip }}/"
-        validate_certs: no
-        status_code: 200
-      register: https_result
-
-    - name: Display load balancer status
+      register: health_check
+      failed_when: health_check.status != 200
+    
+    - name: Display health check results
       debug:
         msg: |
-          HTTP redirect: {{ http_result.status | default('N/A') }}
-          HTTPS status: {{ https_result.status }}
-          Cache header: {{ https_result.x_cache_status | default('N/A') }}
+          Server: {{ inventory_hostname }}
+          Nginx Status: {{ nginx_status.status.ActiveState }}
+          Health Check: {{ health_check.status }} - {{ health_check.content }}

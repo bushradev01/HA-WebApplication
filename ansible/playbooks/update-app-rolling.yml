@@ -25,9 +25,9 @@
       wait_for:
         timeout: 5
 
-    - name: Verify health endpoint
+    - name: Verify health endpoint locally on server
       uri:
-        url: "http://{{ ansible_default_ipv4.address }}{{ health_path }}"
+        url: "http://localhost{{ health_path }}"
         status_code: 200
       register: health_check
       retries: 3
@@ -43,19 +43,22 @@
         seconds: 5
       when: inventory_hostname != ansible_play_hosts[-1]
 
-- name: Verify all backends are healthy
-  hosts: web
-  become: no
+- name: Verify all backends are healthy from Load Balancer
+  hosts: lb
+  become: yes
   gather_facts: no
 
   tasks:
-    - name: Final health check
+    - name: Check all backend health endpoints
       uri:
-        url: "http://{{ hostvars[inventory_hostname]['ansible_default_ipv4']['address'] }}{{ health_path }}"
+        url: "http://{{ item }}{{ health_path }}"
         status_code: 200
-      delegate_to: localhost
+      loop: "{{ backend_private_ips }}"
+      register: backend_health
+      retries: 6
+      delay: 5
+      until: backend_health.status == 200
 
     - name: Display final status
       debug:
         msg: "Rolling update completed successfully! All backends are healthy."
-      run_once: yes
