@@ -11,7 +11,7 @@ http {
     log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
                       '$status $body_bytes_sent "$http_referer" '
                       '"$http_user_agent" "$http_x_forwarded_for" '
-                      'cache_status=$upstream_cache_status';
+                      'upstream=$upstream_addr cache_status=$upstream_cache_status';
 
     access_log  /var/log/nginx/access.log  main;
 
@@ -29,9 +29,10 @@ http {
 
     # Upstream backend servers
     upstream backend {
+        # Round-robin is default - will alternate between servers
         # Primary servers
-        server {{ backend_private_ips[0] }}:80;
-        server {{ backend_private_ips[1] }}:80;
+        server {{ backend_private_ips[0] }}:80 max_fails=3 fail_timeout=30s;
+        server {{ backend_private_ips[1] }}:80 max_fails=3 fail_timeout=30s;
         
         # Backup server (only used when primaries are down)
         server {{ backend_private_ips[2] }}:80 backup;
@@ -64,7 +65,7 @@ http {
         ssl_session_cache shared:SSL:10m;
         ssl_session_timeout 10m;
 
-        # Proxy settings
+        # Main location - NO CACHING for HTML to see load balancing
         location / {
             proxy_pass http://backend;
             proxy_http_version 1.1;
@@ -73,28 +74,57 @@ http {
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
-
-            # Cache configuration
-            proxy_cache my_cache;
-            proxy_cache_valid 200 {{ cache_valid_time }};
-            proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
-            proxy_cache_lock on;
             
-            # Add cache status header
-            add_header X-Cache-Status $upstream_cache_status;
+            # Close connections to force round-robin
+            proxy_set_header Connection "close";
+            
+            # Disable caching for HTML pages so you can see load balancing
+            proxy_no_cache 1;
+            proxy_cache_bypass 1;
+            
+            # Add headers to debug
+            add_header X-Cache-Status $upstream_cache_status always;
+            add_header X-Upstream-Server $upstream_addr always;
             
             # Connection settings
             proxy_connect_timeout 5s;
             proxy_send_timeout 10s;
             proxy_read_timeout 10s;
         }
+        
+        # Static files - WITH CACHING (for testing cache functionality)
+        location ~* \.(jpg|jpeg|png|gif|ico|css|js|svg|woff|woff2|ttf|eot|txt)$ {
+            proxy_pass http://backend;
+            proxy_http_version 1.1;
+            
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header Connection "";
+
+            # Enable caching for static files
+            proxy_cache my_cache;
+            proxy_cache_valid 200 {{ cache_valid_time }};
+            proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+            proxy_cache_lock on;
+            
+            # Add cache status header
+            add_header X-Cache-Status $upstream_cache_status always;
+            add_header X-Upstream-Server $upstream_addr always;
+            
+            expires 1h;
+        }
 
         # Health check endpoint (bypass cache)
         location {{ health_path }} {
             proxy_pass http://backend;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "close";
             proxy_cache_bypass 1;
             proxy_no_cache 1;
             access_log off;
+            add_header X-Upstream-Server $upstream_addr always;
         }
 
         error_page 404 /404.html;

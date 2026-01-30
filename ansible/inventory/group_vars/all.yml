@@ -15,24 +15,24 @@ monitor_log_path: "/var/log/backend_health.log"
 # Backend Server Configuration
 backend_servers:
   - name: web-1
-    private_ip: 10.0.1.34
-    public_ip: 3.29.139.155
+    private_ip: 10.0.1.106
+    public_ip: 3.28.42.67
   - name: web-2
-    private_ip: 10.0.2.83
-    public_ip: 158.252.73.64
+    private_ip: 10.0.2.165
+    public_ip: 3.28.208.6
   - name: web-3
-    private_ip: 10.0.1.250
-    public_ip: 51.112.42.78
+    private_ip: 10.0.1.38
+    public_ip: 51.112.167.66
 
 # Backend Private IPs (for Nginx upstream)
 backend_private_ips:
-  - 10.0.1.34
-  - 10.0.2.83
-  - 10.0.1.250
+  - 10.0.1.106
+  - 10.0.2.165
+  - 10.0.1.38
 
 # Load Balancer Configuration
-lb_public_ip: 3.29.231.104
-lb_private_ip: 10.0.1.206
+lb_public_ip: 3.28.137.96
+lb_private_ip: 10.0.1.60
 
 # SSL Configuration
 ssl_cert_path: "/etc/nginx/ssl"
